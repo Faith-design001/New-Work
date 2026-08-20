@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskPulse | Modern Task Tracking Dashboard</title>
+    <meta name="description" content="A powerful, modern task tracking app dashboard built with HTML, CSS, and JS with persistent web storage.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <span class="brand-name">Task<span class="brand-accent">Pulse</span></span>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="board">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                        <line x1="15" y1="3" x2="15" y2="21"></line>
+                    </svg>
+                    <span>Kanban Board</span>
+                </button>
+                <button class="nav-item" data-view="list">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                    <span>List View</span>
+                </button>
+                <button class="nav-item" data-view="analytics">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Analytics</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-section">
+                <span class="section-title">Quick Actions</span>
+                <button id="btn-seed-data" class="quick-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    <span>Load Demo Data</span>
+                </button>
+                <button id="btn-export-data" class="quick-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span>Export Backup</span>
+                </button>
+                <button id="btn-import-data" class="quick-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                    <span>Import Backup</span>
+                </button>
+                <input type="file" id="file-import-input" accept=".json" style="display:none;">
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar">JD</div>
+                    <div class="user-info">
+                        <span class="user-name">John Doe</span>
+                        <span class="user-role">Product Manager</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-wrapper">
+            <!-- Header Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title" id="page-title">Dashboard Overview</h1>
+                    <p class="page-subtitle" id="current-date-display">Loading date...</p>
+                </div>
+
+                <div class="header-right">
+                    <!-- Global Search -->
+                    <div class="search-box">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="global-search-input" placeholder="Search tasks, tags, categories..." autocomplete="off">
+                        <button id="search-clear-btn" class="search-clear-btn hidden" title="Clear search">&times;</button>
+                    </div>
+
+                    <!-- Create Task Button -->
+                    <button class="btn-primary" id="btn-open-create-modal">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>New Task</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-body">
+                <!-- Summary Metrics Bar -->
+                <section class="metrics-grid">
+                    <div class="metric-card total">
+                        <div class="metric-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Tasks</span>
+                            <span class="metric-value" id="stat-total">0</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card in-progress">
+                        <div class="metric-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">In Progress</span>
+                            <span class="metric-value" id="stat-inprogress">0</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card completed">
+                        <div class="metric-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Completed</span>
+                            <span class="metric-value" id="stat-completed">0</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card urgent">
+                        <div class="metric-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-label">Urgent / Overdue</span>
+                            <span class="metric-value" id="stat-urgent">0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filter & Controls Toolbar -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <!-- Category Filter -->
+                        <div class="filter-group">
+                            <label for="filter-category">Category:</label>
+                            <select id="filter-category" class="custom-select">
+                                <option value="all">All Categories</option>
+                                <option value="Work">Work</option>
+                                <option value="Development">Development</option>
+                                <option value="Design">Design</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Personal">Personal</option>
+                            </select>
+                        </div>
+
+                        <!-- Priority Filter -->
+                        <div class="filter-group">
+                            <label for="filter-priority">Priority:</label>
+                            <select id="filter-priority" class="custom-select">
+                                <option value="all">All Priorities</option>
+                                <option value="Urgent">Urgent</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+
+                        <!-- Sort By -->
+                        <div class="filter-group">
+                            <label for="sort-by">Sort By:</label>
+                            <select id="sort-by" class="custom-select">
+                                <option value="dueDate-asc">Due Date (Earliest)</option>
+                                <option value="dueDate-desc">Due Date (Latest)</option>
+                                <option value="priority-desc">Priority (Highest)</option>
+                                <option value="created-desc">Recently Created</option>
+                                <option value="title-asc">Title (A-Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-right">
+                        <!-- View Switches -->
+                        <div class="view-switch-group">
+                            <button class="view-btn active" id="btn-view-board" title="Kanban Board View">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+                                <span>Board</span>
+                            </button>
+                            <button class="view-btn" id="btn-view-list" title="List View">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                                <span>List</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN VIEWS -->
+
+                <!-- 1. Kanban Board View -->
+                <div id="view-container-board" class="view-section active">
+                    <div class="kanban-grid">
+                        <!-- To Do Column -->
+                        <div class="kanban-column" data-status="todo">
+                            <div class="column-header status-todo">
+                                <div class="header-title-group">
+                                    <span class="status-dot todo"></span>
+                                    <h3 class="column-title">To Do</h3>
+                                    <span class="column-badge" id="count-todo">0</span>
+                                </div>
+                                <button class="col-add-btn" data-status="todo" title="Add task to To Do">+</button>
+                            </div>
+                            <div class="task-list" id="list-todo" data-status="todo">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- In Progress Column -->
+                        <div class="kanban-column" data-status="in-progress">
+                            <div class="column-header status-in-progress">
+                                <div class="header-title-group">
+                                    <span class="status-dot in-progress"></span>
+                                    <h3 class="column-title">In Progress</h3>
+                                    <span class="column-badge" id="count-inprogress">0</span>
+                                </div>
+                                <button class="col-add-btn" data-status="in-progress" title="Add task to In Progress">+</button>
+                            </div>
+                            <div class="task-list" id="list-inprogress" data-status="in-progress">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Review Column -->
+                        <div class="kanban-column" data-status="review">
+                            <div class="column-header status-review">
+                                <div class="header-title-group">
+                                    <span class="status-dot review"></span>
+                                    <h3 class="column-title">Under Review</h3>
+                                    <span class="column-badge" id="count-review">0</span>
+                                </div>
+                                <button class="col-add-btn" data-status="review" title="Add task to Under Review">+</button>
+                            </div>
+                            <div class="task-list" id="list-review" data-status="review">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Completed Column -->
+                        <div class="kanban-column" data-status="completed">
+                            <div class="column-header status-completed">
+                                <div class="header-title-group">
+                                    <span class="status-dot completed"></span>
+                                    <h3 class="column-title">Completed</h3>
+                                    <span class="column-badge" id="count-completed">0</span>
+                                </div>
+                                <button class="col-add-btn" data-status="completed" title="Add task to Completed">+</button>
+                            </div>
+                            <div class="task-list" id="list-completed" data-status="completed">
+                                <!-- Cards injected dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. List View -->
+                <div id="view-container-list" class="view-section hidden">
+                    <div class="list-table-container">
+                        <table class="task-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"></th>
+                                    <th>Task Title</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Subtasks</th>
+                                    <th>Due Date</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="list-table-body">
+                                <!-- Rows injected dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. Analytics View -->
+                <div id="view-container-analytics" class="view-section hidden">
+                    <div class="analytics-grid">
+                        <div class="chart-card">
+                            <h3 class="chart-title">Tasks by Category</h3>
+                            <div class="chart-container" id="category-chart-container">
+                                <!-- SVG Donut Chart dynamically rendered -->
+                            </div>
+                            <div class="chart-legend" id="category-chart-legend"></div>
+                        </div>
+
+                        <div class="chart-card">
+                            <h3 class="chart-title">Tasks by Priority Breakdown</h3>
+                            <div class="chart-container" id="priority-chart-container">
+                                <!-- SVG Bar Chart dynamically rendered -->
+                            </div>
+                        </div>
+
+                        <div class="chart-card full-width">
+                            <h3 class="chart-title">Overall Productivity Health</h3>
+                            <div class="health-metrics-wrapper">
+                                <div class="health-circle-container">
+                                    <svg class="progress-ring" width="140" height="140">
+                                        <circle class="progress-ring-bg" stroke="#1e293b" stroke-width="12" fill="transparent" r="58" cx="70" cy="70"/>
+                                        <circle class="progress-ring-fill" id="health-progress-ring" stroke="#6366f1" stroke-width="12" stroke-linecap="round" fill="transparent" r="58" cx="70" cy="70"/>
+                                    </svg>
+                                    <div class="progress-ring-text">
+                                        <span id="health-percentage-num">0%</span>
+                                        <span class="subtext">Completion</span>
+                                    </div>
+                                </div>
+                                <div class="health-details">
+                                    <div class="health-stat-row">
+                                        <span>On-Time Completion Rate</span>
+                                        <strong id="stat-ontime-rate">0%</strong>
+                                    </div>
+                                    <div class="health-stat-row">
+                                        <span>Subtasks Completed Ratio</span>
+                                        <strong id="stat-subtasks-ratio">0 / 0</strong>
+                                    </div>
+                                    <div class="health-stat-row">
+                                        <span>Active Storage Status</span>
+                                        <strong style="color: #10b981;">Web Storage Active</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: Create / Edit Task Modal -->
+    <div class="modal-backdrop" id="modal-task">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-task-title">Create New Task</h2>
+                <button class="modal-close-btn" id="modal-task-close">&times;</button>
+            </div>
+            <form id="form-task">
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-title">Task Title <span class="required">*</span></label>
+                    <input type="text" id="task-title" required placeholder="e.g. Implement user authentication header" maxlength="120">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-description">Description</label>
+                    <textarea id="task-description" rows="3" placeholder="Add detailed notes or requirements..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category" class="custom-select">
+                            <option value="Work">Work</option>
+                            <option value="Development">Development</option>
+                            <option value="Design">Design</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Personal">Personal</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-priority">Priority Level</label>
+                        <select id="task-priority" class="custom-select">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-status">Status</label>
+                        <select id="task-status" class="custom-select">
+                            <option value="todo">To Do</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="review">Under Review</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-duedate">Due Date <span class="required">*</span></label>
+                        <input type="date" id="task-duedate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-tags">Tags (comma separated)</label>
+                        <input type="text" id="task-tags" placeholder="e.g. Frontend, Auth, UI">
+                    </div>
+                </div>
+
+                <!-- Subtasks Builder -->
+                <div class="form-group">
+                    <label>Subtasks Checklist</label>
+                    <div class="subtask-input-wrapper">
+                        <input type="text" id="new-subtask-text" placeholder="Add subtask step...">
+                        <button type="button" id="btn-add-subtask" class="btn-secondary">Add Step</button>
+                    </div>
+                    <div class="subtasks-builder-list" id="builder-subtask-list">
+                        <!-- Added subtasks render here during edit/create -->
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-ghost" id="modal-task-cancel">Cancel</button>
+                    <button type="submit" class="btn-primary" id="btn-save-task">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Task Details Quick View Modal -->
+    <div class="modal-backdrop" id="modal-detail">
+        <div class="modal-card modal-detail-card">
+            <div class="modal-header">
+                <div class="detail-header-badges">
+                    <span class="badge" id="detail-category">Category</span>
+                    <span class="badge" id="detail-priority">Priority</span>
+                    <span class="badge" id="detail-status">Status</span>
+                </div>
+                <button class="modal-close-btn" id="modal-detail-close">&times;</button>
+            </div>
+            
+            <div class="detail-body">
+                <h2 id="detail-title">Task Title</h2>
+                <div class="detail-meta">
+                    <span>Due: <strong id="detail-duedate">Date</strong></span>
+                    <span>Created: <span id="detail-created">Date</span></span>
+                </div>
+
+                <p id="detail-description" class="detail-desc-box">No description provided.</p>
+
+                <div class="detail-tags-section" id="detail-tags-list"></div>
+
+                <div class="detail-subtasks-section">
+                    <h3>Subtasks (<span id="detail-subtask-count">0/0</span>)</h3>
+                    <div class="subtask-progress-bar-bg">
+                        <div class="subtask-progress-bar-fill" id="detail-subtask-bar"></div>
+                    </div>
+                    <div class="subtasks-interactive-list" id="detail-subtasks-container"></div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-ghost danger" id="btn-detail-delete">Delete Task</button>
+                <button class="btn-secondary" id="btn-detail-edit">Edit Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Application JavaScript Modules -->
+    <script src="js/storage.js"></script>
+    <script src="js/taskManager.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
